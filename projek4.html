@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Form Pembayaran Siswa</title>
+  <style>
+    :root{--bg:#f5f7fb;--card:#fff;--accent:#2563eb;--muted:#6b7280;}
+    *{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+    body{margin:0;background:var(--bg);padding:28px;color:#111;}
+    .container{max-width:1000px;margin:0 auto;}
+    h1{margin:0 0 12px;font-size:22px;}
+    .card{background:var(--card);border-radius:12px;padding:18px;box-shadow:0 6px 18px rgba(20,20,50,0.06);margin-bottom:18px;}
+    form .row{display:flex;gap:12px;margin-bottom:10px;}
+    form .col{flex:1;min-width:0;}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;}
+    input[type="text"], input[type="number"], select, input[type="file"], textarea{
+      width:100%;padding:10px;border:1px solid #e6e9ef;border-radius:8px;font-size:14px;
+    }
+    .metode{display:flex;gap:12px;align-items:center;margin-bottom:8px;}
+    .btn{background:var(--accent);color:#fff;padding:10px 14px;border-radius:10px;border:0;cursor:pointer;font-weight:600;}
+    .btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(37,99,235,0.15);}
+    table{width:100%;border-collapse:collapse;margin-top:12px;}
+    th,td{padding:8px;border-bottom:1px solid #eef2f7;font-size:13px;text-align:left;}
+    .small{font-size:12px;color:var(--muted);}
+    .actions button{margin-right:6px;padding:6px 8px;border-radius:8px;border:0;cursor:pointer;}
+    .chip{display:inline-block;padding:6px 8px;border-radius:999px;font-weight:600;font-size:12px;}
+    .chip.success{background:#dcfce7;color:#166534;}
+    .chip.warn{background:#fff7ed;color:#854d0e;}
+    .flex{display:flex;gap:10px;align-items:center;}
+    @media (max-width:720px){.row{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <header>
+  </nav>
+    <a href="projek2.html">Home</a>
+    </nav>
+  </header>
+  <div class="container">
+    <h1>Form Pembayaran Siswa</h1>
+
+    <div class="card" id="formCard">
+      <form id="paymentForm" autocomplete="off">
+        <div class="row">
+          <div class="col">
+            <label for="nama">Nama Siswa</label>
+            <input id="nama" type="text" placeholder="Masukkan nama lengkap" required />
+          </div>
+          <div class="col">
+            <label for="nis">NIS / ID</label>
+            <input id="nis" type="text" placeholder="Nomor induk siswa" required />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <label for="kelas">Kelas</label>
+            <input id="kelas" type="text" placeholder="Contoh: 10 IPA 1" />
+          </div>
+          <div class="col">
+            <label for="jumlah">Jumlah (Rp)</label>
+            <input id="jumlah" type="number" placeholder="Contoh: 500000" min="0" required />
+          </div>
+        </div>
+
+        <div>
+          <label>Metode Pembayaran</label>
+          <div class="metode">
+            <label><input type="radio" name="metode" value="cash" checked /> Cash</label>
+            <label><input type="radio" name="metode" value="transfer" /> Transfer</label>
+            <label><input type="radio" name="metode" value="belum" /> Belum (Belum Bayar)</label>
+          </div>
+        </div>
+
+        <div id="transferFields" style="display:none;margin-bottom:8px;">
+          <div class="row">
+            <div class="col">
+              <label for="bank">Bank / Rekening</label>
+              <select id="bank">
+                <option value="">-- Pilih Bank --</option>
+                <option value="BCA">BCA</option>
+                <option value="Mandiri">Mandiri</option>
+                <option value="BRI">BRI</option>
+                <option value="BNI">BNI</option>
+                <option value="Gopay">Gopay</option>
+                <option value="Ovo">OVO</option>
+              </select>
+            </div>
+            <div class="col">
+              <label for="norek">No. Rekening / ID</label>
+              <input id="norek" type="text" placeholder="Nomor rekening atau ID pembayaran" />
+            </div>
+          </div>
+          <div>
+            <label for="bukti">Unggah Bukti Transfer (opsional)</label>
+            <input id="bukti" type="file" accept="image/*" />
+            <div class="small">Jika upload, file akan disimpan sebagai data base64 di localStorage (untuk demo).</div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <label for="keterangan">Keterangan</label>
+          <textarea id="keterangan" rows="2" placeholder="Misal: pembayaran seragam/bulan januari..."></textarea>
+        </div>
+
+        <div style="margin-top:12px;display:flex;gap:8px;align-items:center;">
+          <button class="btn" type="submit">Simpan Pembayaran</button>
+          <button class="btn ghost" id="clearForm" type="button">Kosongkan Form</button>
+          <div class="small" style="margin-left:auto;">Total tersimpan: <span id="countSaved">0</span></div>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <h2 style="margin:0;font-size:16px;">Rekap Pembayaran</h2>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn ghost" id="exportCsv">Export CSV</button>
+          <button class="btn" id="clearAll">Hapus Semua</button>
+        </div>
+      </div>
+
+      <div style="overflow:auto;margin-top:12px;">
+        <table id="tableRekap">
+          <thead>
+            <tr>
+              <th>#</th><th>Nama</th><th>NIS</th><th>Kelas</th><th>Jumlah</th><th>Metode</th><th>Keterangan</th><th>Status</th><th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="small" style="text-align:center;margin-top:10px;color:var(--muted);">
+      Catatan: ini contoh front-end. Untuk menyimpan permanen ke server, ganti penyimpanan localStorage dengan fetch POST ke API.
+    </div>
+  </div>
+
+  <script>
+    // ===== Basic utilities & DOM =====
+    const form = document.getElementById('paymentForm');
+    const metodeRadios = Array.from(document.querySelectorAll('input[name="metode"]'));
+    const transferFields = document.getElementById('transferFields');
+    const buktiInput = document.getElementById('bukti');
+    const countSaved = document.getElementById('countSaved');
+    const tableBody = document.querySelector('#tableRekap tbody');
+
+    const STORAGE_KEY = 'rekapPembayaranV1';
+
+    // show/hide transfer fields depending on metode
+    function updateMetodeUI(){
+      const metode = document.querySelector('input[name="metode"]:checked').value;
+      transferFields.style.display = (metode === 'transfer') ? 'block' : 'none';
+    }
+    metodeRadios.forEach(r => r.addEventListener('change', updateMetodeUI));
+    updateMetodeUI();
+
+    // read+write storage
+    function loadData(){ try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch(e){ return []; } }
+    function saveData(arr){ localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); renderTable(); }
+
+    // render table
+    function renderTable(){
+      const data = loadData();
+      tableBody.innerHTML = '';
+      data.forEach((row, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${i+1}</td>
+          <td>${escapeHtml(row.nama)}</td>
+          <td>${escapeHtml(row.nis)}</td>
+          <td>${escapeHtml(row.kelas||'')}</td>
+          <td>Rp ${numberWithCommas(row.jumlah)}</td>
+          <td>${escapeHtml(row.metode)} ${row.bank ? ' / '+escapeHtml(row.bank):''}</td>
+          <td class="small">${escapeHtml(row.keterangan||'')}</td>
+          <td>${row.status === 'lunas' ? '<span class="chip success">Lunas</span>' : (row.metode==='belum' ? '<span class="chip warn">Belum</span>' : '<span class="chip">Pending</span>')}</td>
+          <td class="actions">
+            <button onclick="markLunas(${i})">✔️</button>
+            <button onclick="deleteRow(${i})">🗑️</button>
+            <button onclick="viewDetail(${i})">ℹ️</button>
+          </td>`;
+        tableBody.appendChild(tr);
+      });
+      countSaved.textContent = data.length;
+    }
+
+    // helpers
+    function escapeHtml(s){ if(!s && s!==0) return ''; return String(s).replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]); }
+    function numberWithCommas(x){ if (x==null || x==='') return '0'; return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+
+    // mark lunas
+    window.markLunas = function(i){
+      const data = loadData();
+      if(!data[i]) return;
+      data[i].status = 'lunas';
+      saveData(data);
+    }
+
+    // delete
+    window.deleteRow = function(i){
+      if(!confirm('Hapus data ini?')) return;
+      const data = loadData();
+      data.splice(i,1);
+      saveData(data);
+    }
+
+    // view detail (modal-ish)
+    window.viewDetail = function(i){
+      const data = loadData();
+      const d = data[i];
+      if(!d) return alert('Data tidak ditemukan');
+      let txt = `Nama: ${d.nama}\nNIS: ${d.nis}\nKelas: ${d.kelas || '-'}\nJumlah: Rp ${numberWithCommas(d.jumlah)}\nMetode: ${d.metode}\nKeterangan: ${d.keterangan || '-'}\nStatus: ${d.status || '-'}\n`;
+      if(d.metode === 'transfer'){
+        txt += `Bank: ${d.bank || '-'}\nNoRek: ${d.norek || '-'}\nBukti: ${d.bukti ? 'Ada (gambar disimpan)' : 'Tidak ada'}\n`;
+      }
+      alert(txt);
+    }
+
+    // form submit
+    form.addEventListener('submit', async function(e){
+      e.preventDefault();
+      const nama = document.getElementById('nama').value.trim();
+      const nis  = document.getElementById('nis').value.trim();
+      const kelas = document.getElementById('kelas').value.trim();
+      const jumlah = document.getElementById('jumlah').value;
+      const metode = document.querySelector('input[name="metode"]:checked').value;
+      const keterangan = document.getElementById('keterangan').value.trim();
+
+      if(!nama || !nis || !jumlah){
+        return alert('Nama, NIS, dan Jumlah wajib diisi.');
+      }
+
+      let buktiData = null;
+      let bank = '';
+      let norek = '';
+      if(metode === 'transfer'){
+        bank = document.getElementById('bank').value;
+        norek = document.getElementById('norek').value.trim();
+        // optionally read file
+        if(buktiInput.files && buktiInput.files[0]){
+          buktiData = await toBase64(buktiInput.files[0]); // base64
+        }
+      }
+
+      const entry = {
+        id: Date.now(),
+        nama, nis, kelas, jumlah: Number(jumlah),
+        metode, bank, norek,
+        keterangan,
+        bukti: buktiData, // base64 string or null
+        status: (metode === 'belum') ? 'belum' : (metode === 'cash' ? 'lunas' : 'pending'),
+        createdAt: new Date().toISOString()
+      };
+
+      const arr = loadData();
+      arr.unshift(entry); // paling atas
+      saveData(arr);
+      form.reset();
+      updateMetodeUI();
+      alert('Data pembayaran tersimpan di rekap (local). Untuk simpan ke server, gunakan fetch POST ke API.');
+    });
+
+    // file -> base64
+    function toBase64(file){
+      return new Promise((res, rej) => {
+        const reader = new FileReader();
+        reader.onload = ()=> res(reader.result);
+        reader.onerror = ()=> rej('error membaca file');
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // clear form
+    document.getElementById('clearForm').addEventListener('click', ()=>{ if(confirm('Kosongkan form?')) form.reset(); updateMetodeUI(); });
+
+    // clear all data
+    document.getElementById('clearAll').addEventListener('click', ()=>{
+      if(!confirm('Hapus semua data rekap di localStorage?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      renderTable();
+    });
+
+    // export CSV
+    document.getElementById('exportCsv').addEventListener('click', ()=>{
+      const data = loadData();
+      if(data.length === 0) return alert('Tidak ada data untuk diexport.');
+      const rows = [
+        ['id','nama','nis','kelas','jumlah','metode','bank','norek','keterangan','status','createdAt']
+      ];
+      data.slice().reverse().forEach(r => {
+        rows.push([r.id, r.nama, r.nis, r.kelas, r.jumlah, r.metode, r.bank || '', r.norek || '', (r.keterangan||'').replace(/\n/g,' '), r.status, r.createdAt]);
+      });
+      const csv = rows.map(r => r.map(cell=> `"${String(cell||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], {type:'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'rekap_pembayaran.csv'; a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // initial render
+    renderTable();
+
+    // ===== Optional: Show how to send to server (commented) =====
+    /*
+      // Contoh: kirim data ke API
+      fetch('https://example.com/api/pembayaran', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(entry)
+      }).then(r=>r.json()).then(resp=>{
+        console.log('server response', resp);
+      }).catch(err=>{
+        console.error(err);
+      });
+    */
+
+  </script>
+</body>
+</html>

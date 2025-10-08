@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login - Sekolah Pintar</title>
+<style>
+  * {
+    margin: 0; padding: 0; box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+  }
+  body {
+    background: linear-gradient(135deg, #1f2b37, #3b82f6);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .login-container {
+    background: white;
+    padding: 35px 40px;
+    border-radius: 15px;
+    width: 350px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+  }
+  .login-container h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    color: #1f2b37;
+  }
+  label {
+    display: block;
+    margin-bottom: 5px;
+    color: #333;
+    font-size: 14px;
+  }
+  input, select {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    outline: none;
+    transition: 0.3s;
+  }
+  input:focus, select:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 5px rgba(59,130,246,0.4);
+  }
+  button {
+    width: 100%;
+    background: #3b82f6;
+    border: none;
+    color: white;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  button:hover {
+    background: #2563eb;
+  }
+  .role {
+    margin-bottom: 15px;
+  }
+  footer {
+    text-align: center;
+    font-size: 13px;
+    color: #555;
+    margin-top: 15px;
+  }
+</style>
+</head>
+<body>
+
+<div class="login-container">
+  <h2>Login</h2>
+
+  <form onsubmit="return loginUser(event)">
+    <label for="username">Username</label>
+    <input type="text" id="username" placeholder="Masukkan username" required>
+
+    <label for="password">Password</label>
+    <input type="password" id="password" placeholder="Masukkan password" required>
+
+    <label for="role">Login Sebagai</label>
+    <select id="role" required>
+      <option value="">Pilih</option>
+      <option value="siswa">Siswa</option>
+      <option value="guru">Guru</option>
+    </select>
+
+    <button type="submit">Login</button>
+  </form>
+
+  <footer>@LKP BELLA COLLAGE</footer>
+</div>
+
+<script>
+  function loginUser(e) {
+    e.preventDefault(); // mencegah reload
+    const role = document.getElementById('role').value;
+
+    if (role === "siswa") {
+      alert("Login berhasil sebagai Siswa!");
+      window.location.href = "projek2.html"; // ganti sesuai halaman siswa
+    } else if (role === "guru") {
+      alert("Login berhasil sebagai Guru!");
+      window.location.href = "projek2.html"; // ganti kalau punya halaman khusus guru
+    } else {
+      alert("Silakan pilih peran terlebih dahulu!");
+    }
+  }
+</script>
+
+</body>
+</html>

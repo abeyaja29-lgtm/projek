@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Form Pendaftaran Siswa</title>
+  <style>
+    :root{--bg:#f5f7fb;--card:#fff;--accent:#2563eb;--muted:#6b7280;}
+    *{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+    body{margin:0;background:var(--bg);padding:28px;color:#111;}
+    .container{max-width:1100px;margin:0 auto;}
+    h1{margin:0 0 12px;font-size:22px;}
+    .card{background:var(--card);border-radius:12px;padding:18px;box-shadow:0 6px 18px rgba(20,20,50,0.06);margin-bottom:18px;}
+    form .row{display:flex;gap:12px;margin-bottom:10px;}
+    form .col{flex:1;min-width:0;}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;}
+    input[type="text"], input[type="number"], select, input[type="file"], textarea, input[type="date"]{
+      width:100%;padding:10px;border:1px solid #e6e9ef;border-radius:8px;font-size:14px;
+    }
+    .btn{background:var(--accent);color:#fff;padding:10px 14px;border-radius:10px;border:0;cursor:pointer;font-weight:600;}
+    .btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(37,99,235,0.15);}
+    table{width:100%;border-collapse:collapse;margin-top:12px;}
+    th,td{padding:8px;border-bottom:1px solid #eef2f7;font-size:13px;text-align:left;}
+    .small{font-size:12px;color:var(--muted);}
+    .actions button{margin-right:6px;padding:6px 8px;border-radius:8px;border:0;cursor:pointer;}
+    @media (max-width:720px){.row{flex-direction:column}}
+  </style>
+</head>
+<header>
+  </nav>
+    <a href="projek2.html">Home</a>
+    </nav>
+  </header>
+<body>
+  <div class="container">
+    <h1>Form Pendaftaran Siswa</h1>
+
+    <div class="card" id="formCard">
+      <form id="daftarForm" autocomplete="off">
+        <div class="row">
+          <div class="col">
+            <label for="nama">Nama Siswa <span style="color:red">*</span></label>
+            <input id="nama" type="text" placeholder="Masukkan nama lengkap siswa" required />
+          </div>
+          <div class="col">
+            <label for="tgl_lahir">Tanggal Lahir <span style="color:red">*</span></label>
+            <input id="tgl_lahir" type="date" required />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <label for="nama_ibu">Nama Ibu <span style="color:red">*</span></label>
+            <input id="nama_ibu" type="text" placeholder="Masukkan nama ibu siswa" required />
+          </div>
+          <div class="col">
+            <label for="nama_ayah">Nama Ayah <span style="color:red">*</span></label>
+            <input id="nama_ayah" type="text" placeholder="Masukkan nama ayah siswa" required />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <label for="alamat">Alamat <span style="color:red">*</span></label>
+            <input id="alamat" type="text" placeholder="Alamat lengkap siswa" required />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <label for="nis">NIS / ID (Opsional)</label>
+            <input id="nis" type="text" placeholder="Nomor induk siswa (boleh dikosongkan)" />
+          </div>
+          <div class="col">
+            <label for="kelas">Kelas <span style="color:red">*</span></label>
+            <input id="kelas" type="text" placeholder="Contoh: 10 IPA 1" required />
+          </div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <label for="keterangan">Keterangan Tambahan (Opsional)</label>
+          <textarea id="keterangan" rows="2" placeholder="Misal: siswa pindahan, prestasi, atau catatan lain..."></textarea>
+        </div>
+
+        <div style="margin-top:12px;display:flex;gap:8px;align-items:center;">
+          <button class="btn" type="submit">Simpan Pendaftaran</button>
+          <button class="btn ghost" id="clearForm" type="button">Kosongkan Form</button>
+          <div class="small" style="margin-left:auto;">Total pendaftar: <span id="countSaved">0</span></div>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0;font-size:16px;">Daftar Siswa Terdaftar</h2>
+      <div style="overflow:auto;margin-top:12px;">
+        <table id="tableDaftar">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nama Siswa</th>
+              <th>NIS</th>
+              <th>Tgl Lahir</th>
+              <th>Nama Ibu</th>
+              <th>Nama Ayah</th>
+              <th>Alamat</th>
+              <th>Kelas</th>
+              <th>Keterangan</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("daftarForm");
+    const tableBody = document.querySelector("#tableDaftar tbody");
+    const countSaved = document.getElementById("countSaved");
+    const STORAGE_KEY = "dataPendaftaranSiswa";
+
+    function loadData() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+      catch { return []; }
+    }
+
+    function saveData(arr) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+      renderTable();
+    }
+
+    function renderTable() {
+      const data = loadData();
+      tableBody.innerHTML = "";
+      data.forEach((r, i) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${i + 1}</td>
+          <td>${r.nama}</td>
+          <td>${r.nis || "-"}</td>
+          <td>${r.tgl_lahir}</td>
+          <td>${r.nama_ibu}</td>
+          <td>${r.nama_ayah}</td>
+          <td>${r.alamat}</td>
+          <td>${r.kelas}</td>
+          <td>${r.keterangan || "-"}</td>
+          <td class="actions">
+            <button onclick="hapusData(${i})">🗑️ Hapus</button>
+          </td>
+        `;
+        tableBody.appendChild(tr);
+      });
+      countSaved.textContent = data.length;
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const data = {
+        id: Date.now(),
+        nama: document.getElementById("nama").value.trim(),
+        tgl_lahir: document.getElementById("tgl_lahir").value,
+        nama_ibu: document.getElementById("nama_ibu").value.trim(),
+        nama_ayah: document.getElementById("nama_ayah").value.trim(),
+        alamat: document.getElementById("alamat").value.trim(),
+        nis: document.getElementById("nis").value.trim(),
+        kelas: document.getElementById("kelas").value.trim(),
+        keterangan: document.getElementById("keterangan").value.trim(),
+      };
+
+      // validasi: semua wajib diisi kecuali nis & keterangan
+      if (!data.nama || !data.tgl_lahir || !data.nama_ibu || !data.nama_ayah || !data.alamat || !data.kelas) {
+        return alert("⚠️ Semua kolom wajib diisi kecuali NIS dan Keterangan!");
+      }
+
+      const arr = loadData();
+      arr.unshift(data);
+      saveData(arr);
+      form.reset();
+      alert("✅ Data pendaftaran berhasil disimpan!");
+    });
+
+    document.getElementById("clearForm").addEventListener("click", () => {
+      if (confirm("Kosongkan form?")) form.reset();
+    });
+
+    window.hapusData = (i) => {
+      if (!confirm("Hapus data ini?")) return;
+      const arr = loadData();
+      arr.splice(i, 1);
+      saveData(arr);
+    };
+
+    renderTable();
+  </script>
+</body>
+</html>
